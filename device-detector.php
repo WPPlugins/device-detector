@@ -10,7 +10,7 @@
  * Plugin Name:       Device Detector
  * Plugin URI:        https://github.com/Pierre-Lannoy/wp-device-detector
  * Description:       Full featured analytics reporting and management tool that detects all devices accessing your WordPress site.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 5.2
  * Requires PHP:      7.2
  * Author:            Pierre Lannoy
@@ -67,6 +67,7 @@ function podd_uninstall() {
  * @since 1.0.0
  */
 function podd_run() {
+	\PODeviceDetector\System\Logger::init();
 	$plugin = new PODeviceDetector\Plugin\Core();
 	$plugin->run();
 }

@@ -122,16 +122,18 @@ class Option {
 	 *
 	 * @param   string  $option     Option name. Expected to not be SQL-escaped.
 	 * @param   boolean $default    Optional. The default value if option doesn't exists.
-	 *                              This default value is used only if $option is not present
-	 *                              in the $defaults array.
 	 * @return  mixed   The value of the option.
 	 * @since 1.0.0
 	 */
 	public static function site_get( $option, $default = null ) {
-		if ( array_key_exists( $option, self::$defaults ) ) {
+		if ( array_key_exists( $option, self::$defaults ) && ! isset( $default ) ) {
 			$default = self::$defaults[ $option ];
 		}
-		return get_option( PODD_PRODUCT_ABBREVIATION . '_' . $option, $default );
+		$val = get_option( PODD_PRODUCT_ABBREVIATION . '_' . $option, $default );
+		if ( is_bool( $default ) ) {
+			return (bool) $val;
+		}
+		return $val;
 	}
 
 	/**
@@ -139,16 +141,18 @@ class Option {
 	 *
 	 * @param   string  $option     Option name. Expected to not be SQL-escaped.
 	 * @param   boolean $default    Optional. The default value if option doesn't exists.
-	 *                              This default value is used only if $option is not present
-	 *                              in the $defaults array.
 	 * @return  mixed   The value of the option.
 	 * @since 1.0.0
 	 */
 	public static function network_get( $option, $default = null ) {
-		if ( array_key_exists( $option, self::$defaults ) ) {
+		if ( array_key_exists( $option, self::$defaults ) && ! isset( $default ) ) {
 			$default = self::$defaults[ $option ];
 		}
-		return get_site_option( PODD_PRODUCT_ABBREVIATION . '_' . $option, $default );
+		$val = get_site_option( PODD_PRODUCT_ABBREVIATION . '_' . $option, $default );
+		if ( is_bool( $default ) ) {
+			return (bool) $val;
+		}
+		return $val;
 	}
 
 	/**
@@ -198,9 +202,6 @@ class Option {
 	 * @since 1.0.0
 	 */
 	public static function network_set( $option, $value ) {
-		if ( false === $value ) {
-			update_site_option( PODD_PRODUCT_ABBREVIATION . '_' . $option, true );
-		}
 		return update_site_option( PODD_PRODUCT_ABBREVIATION . '_' . $option, $value );
 	}
 
