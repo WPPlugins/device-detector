@@ -3,6 +3,10 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2020-04-13
+### Fixed
+- Namespaces collisions.
+
 ## [1.4.0] - 2020-04-12
 ### Added
 - Compatibility with [DecaLog](https://wordpress.org/plugins/decalog/) early loading feature.
