@@ -51,24 +51,28 @@ if ( ! class_exists( 'PerfOpsOne\AdminMenus' ) ) {
 				if ( ! in_array( 'perfopsone-' . $menu, self::$slugs, true ) ) {
 					switch ( $menu ) {
 						case 'analytics':
-							add_menu_page( esc_html__( 'Dashboard', 'device-detector' ), sprintf( esc_html__( '%s Analytics', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_analytics_page' ], 'dashicons-chart-bar', 81 );
+							add_menu_page( esc_html__( 'Dashboard', 'device-detector' ), sprintf( esc_html__( '%s Analytics', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_analytics_page' ], 'dashicons-chart-bar', 6666 );
 							add_submenu_page( 'perfopsone-' . $menu, esc_html__( 'Dashboard', 'device-detector' ), __( 'Dashboard', 'device-detector' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_analytics_page' ], 0 );
 							break;
 						case 'tools':
-							add_menu_page( esc_html__( 'Available Tools', 'device-detector' ), sprintf( esc_html__( '%s Tools', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_tools_page' ], 'dashicons-admin-tools', 81 );
+							add_menu_page( esc_html__( 'Available Tools', 'device-detector' ), sprintf( esc_html__( '%s Tools', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_tools_page' ], 'dashicons-admin-tools', 6666 );
 							add_submenu_page( 'perfopsone-' . $menu, esc_html__( 'Available Tools', 'device-detector' ), __( 'Available Tools', 'device-detector' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_tools_page' ], 0 );
 							break;
 						case 'insights':
-							add_menu_page( esc_html__( 'Available Reports', 'device-detector' ), sprintf( esc_html__( '%s Insights', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_insights_page' ], 'dashicons-lightbulb', 81 );
+							add_menu_page( esc_html__( 'Available Reports', 'device-detector' ), sprintf( esc_html__( '%s Insights', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_insights_page' ], 'dashicons-lightbulb', 6666 );
 							add_submenu_page( 'perfopsone-' . $menu, esc_html__( 'Available Reports', 'device-detector' ), __( 'Available Reports', 'device-detector' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_insights_page' ], 0 );
 							break;
 						case 'records':
-							add_menu_page( esc_html__( 'Available Catalogues', 'device-detector' ), sprintf( esc_html__( '%s Records', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_records_page' ], 'dashicons-book', 81 );
+							add_menu_page( esc_html__( 'Available Catalogues', 'device-detector' ), sprintf( esc_html__( '%s Records', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_records_page' ], 'dashicons-book', 6666 );
 							add_submenu_page( 'perfopsone-' . $menu, esc_html__( 'Available Catalogues', 'device-detector' ), __( 'Available Catalogues', 'device-detector' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_records_page' ], 0 );
 							break;
 						case 'settings':
-							add_menu_page( esc_html__( 'Control Center', 'device-detector' ), sprintf( esc_html__( '%s Settings', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_settings_page' ], 'dashicons-admin-settings', 81 );
+							add_menu_page( esc_html__( 'Control Center', 'device-detector' ), sprintf( esc_html__( '%s Settings', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_settings_page' ], 'dashicons-admin-settings', 6666 );
 							add_submenu_page( 'perfopsone-' . $menu, esc_html__( 'Control Center', 'device-detector' ), __( 'Control Center', 'device-detector' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_settings_page' ], 0 );
+							break;
+						case 'consoles':
+							add_menu_page( esc_html__( 'Available Consoles', 'device-detector' ), sprintf( esc_html__( '%s Consoles', 'device-detector' ), 'PerfOps' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_consoles_page' ], 'dashicons-embed-generic', 6666 );
+							add_submenu_page( 'perfopsone-' . $menu, esc_html__( 'Available Consoles', 'device-detector' ), __( 'Available Consoles', 'device-detector' ), 'manage_options', 'perfopsone-' . $menu, [ self::class, 'get_consoles_page' ], 0 );
 							break;
 					}
 					self::$slugs[] = 'perfopsone-' . $menu;
@@ -173,6 +177,29 @@ if ( ! class_exists( 'PerfOpsOne\AdminMenus' ) ) {
 					$i['icon']  = call_user_func( $item['icon_callback'] );
 					$i['title'] = $item['name'];
 					$i['id']    = 'records-' . $item['slug'];
+					if ( $item['activated'] ) {
+						$i['text'] = $item['description'];
+						$i['url']  = esc_url( admin_url( 'admin.php?page=' . $item['slug'] ) );
+						$items[]   = $i;
+					}
+				}
+				self::display_as_bubbles( $items );
+			}
+		}
+
+		/**
+		 * Get the records main page.
+		 *
+		 * @since 2.0.0
+		 */
+		public static function get_consoles_page() {
+			if ( array_key_exists( 'consoles', self::$menus ) ) {
+				$items = [];
+				foreach ( self::$menus['consoles'] as $item ) {
+					$i          = [];
+					$i['icon']  = call_user_func( $item['icon_callback'] );
+					$i['title'] = $item['name'];
+					$i['id']    = 'consoles-' . $item['slug'];
 					if ( $item['activated'] ) {
 						$i['text'] = $item['description'];
 						$i['url']  = esc_url( admin_url( 'admin.php?page=' . $item['slug'] ) );
@@ -346,11 +373,11 @@ if ( ! class_exists( 'PerfOpsOne\AdminMenus' ) ) {
 			$disp .= '   .perfopsone-admin-inside .po-actionable a {font-style:normal;text-decoration:none;}';
 			$disp .= '   .perfopsone-admin-inside .po-icon {display:block;width:120px;float:left;padding-top:10px;}';
 			$disp .= '   .perfopsone-admin-inside .po-text {width:70%;display: grid;text-align:left;padding-top:20px;padding-right:16px;}';
-			$disp .= '   .perfopsone-admin-inside .po-title {height: 0;font-size:1.8em;font-weight: 600;}';
+			$disp .= '   .perfopsone-admin-inside .po-title {height: 0;font-size:1.8em;font-weight: 600;margin-bottom: 10px;}';
 			$disp .= '   .perfopsone-admin-inside .po-stars {height:0;font-size:1.8em;font-weight: 600;}';
 			$disp .= '   .perfopsone-admin-inside .po-version {font-size:0.6em;font-weight: 500;padding-left: 10px;vertical-align: middle;}';
-			$disp .= '   .perfopsone-admin-inside .po-update {font-size:1.1em;font-weight: 400;color:#9B59B6;padding-top: 20px;}';
-			$disp .= '   .perfopsone-admin-inside .po-description {font-size:1em;padding-top:0px;margin-bottom: -10px;}';
+			$disp .= '   .perfopsone-admin-inside .po-update {font-size:1.1em;font-weight: 400;color:#9B59B6;margin-top: 20px;}';
+			$disp .= '   .perfopsone-admin-inside .po-description {line-height: 1em;font-size:1em;padding-top:0px;margin-bottom: -10px;}';
 			$disp .= '   .perfopsone-admin-inside .po-requires {font-size:1em;}';
 			$disp .= '   .perfopsone-admin-inside .po-link {padding-left:14px;font-size:0.6em;vertical-align: middle;color:#73879C;}';
 			$disp .= '   .perfopsone-admin-inside .po-link a:hover {text-decoration:underline;}';

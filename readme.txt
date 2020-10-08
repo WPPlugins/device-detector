@@ -4,7 +4,7 @@ Tags: bot, detection, detector, device, mobile
 Requires at least: 5.2
 Requires PHP: 7.2
 Tested up to: 5.5
-Stable tag: 1.5.0
+Stable tag: 2.0.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -35,6 +35,16 @@ For each call made to your site, **Device Detector** analyzes the sent header, d
 For a full list of items, characteristics and supported devices, please see the 'devices' tab in the plugin settings.
 
 **Device Detector** supports multisite report delegation and per site configuration (see FAQ).
+
+**Device Detector** supports an extensive set of WP-CLI commands to:
+
+* get a device detail: see `wp help device describe` for details;
+* display Device Detector status: see `wp help device status` for details;
+* toggle on/off main settings: see `wp help device settings` for details;
+* describe engine capacities: see `wp help device engine` for details;
+* display devices statistics: see `wp help device analytics` for details.
+
+For a full help on WP-CLI commands in Device Detector, please [read this guide](https://github.com/Pierre-Lannoy/wp-device-detector/blob/master/WP-CLI.md).
 
 Based on the amazing [Matomo](https://github.com/matomo-org/matomo) UDD, Device Detector is a free and open source plugin for WordPress. It integrates many other free and open source works (as-is or modified). Please, see 'about' tab in the plugin settings to see the details.
 
