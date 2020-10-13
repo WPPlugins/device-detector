@@ -84,27 +84,11 @@ class IP {
 		for ( $i = 0 ; $i < 2 ; $i++ ) {
 			foreach (
 				[
-					'REMOTE_ADDR',
-					'HTTP_X_REAL_IP',
-					'HTTP_CF_CONNECTING_IP',
-					'HTTP_X_CLUSTER_CLIENT_IP',
-					'TRUE-CLIENT-IP',
-				] as $field
-			) {
-				if ( array_key_exists( $field, $_SERVER ) ) {
-					$ip = self::maybe_extract_ip( explode( ',', filter_input( INPUT_SERVER, $field ) ), 1 === $i );
-					if ( '' !== $ip ) {
-						return $ip;
-					}
-				}
-			}
-			foreach (
-				[
-					'HTTP_X_FORWARDED_FOR',
-					'HTTP_CLIENT_IP',
-					'HTTP_X_FORWARDED',
-					'HTTP_FORWARDED_FOR',
 					'HTTP_FORWARDED',
+					'HTTP_FORWARDED_FOR',
+					'HTTP_X_FORWARDED',
+					'HTTP_CLIENT_IP',
+					'HTTP_X_FORWARDED_FOR',
 				] as $field
 			) {
 				if ( array_key_exists( $field, $_SERVER ) ) {
@@ -114,6 +98,22 @@ class IP {
 					}
 				}
 			}
+			foreach (
+				[
+					'HTTP_X_CLUSTER_CLIENT_IP',
+					'HTTP_CF_CONNECTING_IP',
+					'HTTP_X_REAL_IP',
+					'REMOTE_ADDR',
+				] as $field
+			) {
+				if ( array_key_exists( $field, $_SERVER ) ) {
+					$ip = self::maybe_extract_ip( explode( ',', filter_input( INPUT_SERVER, $field ) ), 1 === $i );
+					if ( '' !== $ip ) {
+						return $ip;
+					}
+				}
+			}
+
 		}
 		return '127.0.0.1';
 	}
