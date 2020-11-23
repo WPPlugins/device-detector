@@ -3,6 +3,22 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2020-11-23
+
+### Added
+- Compatibility with WordPress 5.6.
+- Support for data feeds - reserved for future use.
+
+### Changed
+- Improvement in the way roles are detected.
+- [MultiSite] Improved default site detection.
+- Upgraded UDD from version 3.13.0 to version 4.0.1.
+
+### Fixed
+- [SEC001] User may be wrongly detected in XML-RPC or Rest API calls.
+- [WP-CLI] Generating statistics may produce PHP warnings.
+- When site is in english and a user choose another language for herself/himself, menu may be stuck in english.
+
 ## [2.0.1] - 2020-10-13
 
 ### Changed
