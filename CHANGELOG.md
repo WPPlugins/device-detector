@@ -3,6 +3,21 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2021-02-25
+
+### Added
+- Compatibility with WordPress 5.7.
+
+### Changed
+- Consistent reset for settings.
+- Improved translation loading.
+- Many icons for brands, browsers and OSes have been updated or added.
+- [WP_CLI] `device` command have now a definition and all synopsis are up to date.
+- Upgraded UDD from version 4.0.1 to version 4.1.0.
+
+### Fixed
+- In Site Health section, Opcache status may be wrong (or generates PHP warnings) if OPcache API usage is restricted.
+
 ## [2.1.1] - 2020-11-28
 
 ### Changed
