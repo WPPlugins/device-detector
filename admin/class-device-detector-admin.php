@@ -13,7 +13,6 @@ use PODeviceDetector\Plugin\Feature\Analytics;
 use PODeviceDetector\Plugin\Feature\AnalyticsFactory;
 use PODeviceDetector\System\Assets;
 use PODeviceDetector\System\Environment;
-use PODeviceDetector\System\Logger;
 use PODeviceDetector\System\Role;
 use PODeviceDetector\System\Option;
 use PODeviceDetector\System\Form;
@@ -224,7 +223,7 @@ class Device_Detector_Admin {
 	public function add_row_meta( $links, $file ) {
 		if ( 0 === strpos( $file, PODD_SLUG . '/' ) ) {
 			$links[] = '<a href="https://wordpress.org/support/plugin/' . PODD_SLUG . '/">' . __( 'Support', 'device-detector' ) . '</a>';
-			$links[] = '<a href="https://github.com/Pierre-Lannoy/wp-device-detector">' . __( 'GitHub repository', 'device-detector' ) . '</a>';
+			$links[] = '<a href="https://perfops.one">PefOps One</a>';
 		}
 		return $links;
 	}
@@ -306,12 +305,12 @@ class Device_Detector_Admin {
 				$message = esc_html__( 'Plugin settings have been saved.', 'device-detector' );
 				$code    = 0;
 				add_settings_error( 'podd_no_error', $code, $message, 'updated' );
-				Logger::info( 'Plugin settings updated.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->info( 'Plugin settings updated.', [ 'code' => $code ] );
 			} else {
 				$message = esc_html__( 'Plugin settings have not been saved. Please try again.', 'device-detector' );
 				$code    = 2;
 				add_settings_error( 'podd_nonce_error', $code, $message, 'error' );
-				Logger::warning( 'Plugin settings not updated.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->warning( 'Plugin settings not updated.', [ 'code' => $code ] );
 			}
 		}
 	}
@@ -334,12 +333,12 @@ class Device_Detector_Admin {
 				$message = esc_html__( 'Plugin settings have been saved.', 'device-detector' );
 				$code    = 0;
 				add_settings_error( 'podd_no_error', $code, $message, 'updated' );
-				Logger::info( 'Plugin settings updated.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->info( 'Plugin settings updated.', [ 'code' => $code ] );
 			} else {
 				$message = esc_html__( 'Plugin settings have not been saved. Please try again.', 'device-detector' );
 				$code    = 2;
 				add_settings_error( 'podd_nonce_error', $code, $message, 'error' );
-				Logger::warning( 'Plugin settings not updated.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->warning( 'Plugin settings not updated.', [ 'code' => $code ] );
 			}
 		}
 	}
@@ -356,16 +355,17 @@ class Device_Detector_Admin {
 				Option::network_set( 'download_favicons', array_key_exists( 'podd_plugin_options_favicons', $_POST ) ? (bool) filter_input( INPUT_POST, 'podd_plugin_options_favicons' ) : false );
 				Option::network_set( 'display_nag', array_key_exists( 'podd_plugin_options_nag', $_POST ) ? (bool) filter_input( INPUT_POST, 'podd_plugin_options_nag' ) : false );
 				Option::network_set( 'analytics', array_key_exists( 'podd_plugin_features_analytics', $_POST ) ? (bool) filter_input( INPUT_POST, 'podd_plugin_features_analytics' ) : false );
+				Option::network_set( 'metrics', array_key_exists( 'podd_plugin_features_metrics', $_POST ) ? (bool) filter_input( INPUT_POST, 'podd_plugin_features_metrics' ) : false );
 				Option::network_set( 'history', array_key_exists( 'podd_plugin_features_history', $_POST ) ? (string) filter_input( INPUT_POST, 'podd_plugin_features_history', FILTER_SANITIZE_NUMBER_INT ) : Option::network_get( 'history' ) );
 				$message = esc_html__( 'Plugin settings have been saved.', 'device-detector' );
 				$code    = 0;
 				add_settings_error( 'podd_no_error', $code, $message, 'updated' );
-				Logger::info( 'Plugin settings updated.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->info( 'Plugin settings updated.', [ 'code' => $code ] );
 			} else {
 				$message = esc_html__( 'Plugin settings have not been saved. Please try again.', 'device-detector' );
 				$code    = 2;
 				add_settings_error( 'podd_nonce_error', $code, $message, 'error' );
-				Logger::warning( 'Plugin settings not updated.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->warning( 'Plugin settings not updated.', [ 'code' => $code ] );
 			}
 		}
 	}
@@ -382,12 +382,12 @@ class Device_Detector_Admin {
 				$message = esc_html__( 'Plugin settings have been reset to defaults.', 'device-detector' );
 				$code    = 0;
 				add_settings_error( 'podd_no_error', $code, $message, 'updated' );
-				Logger::info( 'Plugin settings reset to defaults.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->info( 'Plugin settings reset to defaults.', [ 'code' => $code ] );
 			} else {
 				$message = esc_html__( 'Plugin settings have not been reset to defaults. Please try again.', 'device-detector' );
 				$code    = 2;
 				add_settings_error( 'podd_nonce_error', $code, $message, 'error' );
-				Logger::warning( 'Plugin settings not reset to defaults.', $code );
+				\DecaLog\Engine::eventsLogger( PODD_SLUG )->warning( 'Plugin settings not reset to defaults.', [ 'code' => $code ] );
 			}
 		}
 	}
@@ -415,9 +415,9 @@ class Device_Detector_Admin {
 			]
 		);
 		register_setting( 'podd_plugin_options_section', 'podd_plugin_options_favicons' );
-		if ( defined( 'DECALOG_VERSION' ) ) {
+		if ( \DecaLog\Engine::isDecalogActivated() ) {
 			$help  = '<img style="width:16px;vertical-align:text-bottom;" src="' . \Feather\Icons::get_base64( 'thumbs-up', 'none', '#00C800' ) . '" />&nbsp;';
-			$help .= sprintf( esc_html__('Your site is currently using %s.', 'device-detector' ), '<em>DecaLog v' . DECALOG_VERSION .'</em>' );
+			$help .= sprintf( esc_html__('Your site is currently using %s.', 'device-detector' ), '<em>' . \DecaLog\Engine::getVersionString() .'</em>' );
 		} else {
 			$help  = '<img style="width:16px;vertical-align:text-bottom;" src="' . \Feather\Icons::get_base64( 'alert-triangle', 'none', '#FF8C00' ) . '" />&nbsp;';
 			$help .= sprintf( esc_html__('Your site does not use any logging plugin. To log all events triggered in Device Detector, I recommend you to install the excellent (and free) %s. But it is not mandatory.', 'device-detector' ), '<a href="https://wordpress.org/plugins/decalog/">DecaLog</a>' );

@@ -62,7 +62,7 @@ class Libraries {
 			'name'    => 'Universal Device Detection',
 			'prefix'  => 'UDD',
 			'base'    => PODD_VENDOR_DIR . 'udd/',
-			'version' => '4.2.0',
+			'version' => '4.2.3',
 			// phpcs:ignore
 			'author'  => sprintf( esc_html__( '%s & contributors', 'device-detector' ), 'Matomo Analytics' ),
 			'url'     => 'https://github.com/matomo-org/device-detector',
@@ -99,6 +99,46 @@ class Libraries {
 			// phpcs:ignore
 			'author'  => sprintf( esc_html__( '%s & contributors', 'device-detector' ), 'Carsten Brandt' ),
 			'url'     => 'https://github.com/cebe/markdown',
+			'license' => 'mit',
+			'langs'   => 'en',
+		];
+		self::$psr4_libraries['psr-03']      = [
+			'name'    => 'PSR-3',
+			'prefix'  => 'Psr\\Log',
+			'base'    => PODD_VENDOR_DIR . 'psr/log/',
+			'version' => '',
+			'author'  => 'PHP Framework Interop Group',
+			'url'     => 'https://www.php-fig.org/',
+			'license' => 'mit',
+			'langs'   => 'en',
+		];
+		self::$psr4_libraries['psr-07']      = [
+			'name'    => 'PSR-7',
+			'prefix'  => 'Psr\\Http\\Message',
+			'base'    => PODD_VENDOR_DIR . 'psr/http-message/',
+			'version' => '',
+			'author'  => 'PHP Framework Interop Group',
+			'url'     => 'https://www.php-fig.org/',
+			'license' => 'mit',
+			'langs'   => 'en',
+		];
+		self::$psr4_libraries['psr-18']      = [
+			'name'    => 'PSR-18',
+			'prefix'  => 'Psr\\Http\\Client',
+			'base'    => PODD_VENDOR_DIR . 'psr/http-client/',
+			'version' => '',
+			'author'  => 'PHP Framework Interop Group',
+			'url'     => 'https://www.php-fig.org/',
+			'license' => 'mit',
+			'langs'   => 'en',
+		];
+		self::$psr4_libraries['decalog-sdk'] = [
+			'name'    => 'DecaLog SDK',
+			'prefix'  => 'DecaLog',
+			'base'    => PODD_VENDOR_DIR . 'decalog-sdk/',
+			'version' => '1.2.0',
+			'author'  => 'Pierre Lannoy',
+			'url'     => 'https://github.com/Pierre-Lannoy/wp-decalog-sdk',
 			'license' => 'mit',
 			'langs'   => 'en',
 		];
