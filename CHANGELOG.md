@@ -3,6 +3,31 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2021-12-07
+
+### Added
+- Compatibility with WordPress 5.9.
+- 3 new devices types can be detected: smart speakers, wearables and peripherals (projectors, etc.).
+- New API properties: `device_is_smart_speaker`, `device_is_wearable` and `device_is_peripheral`.
+- New button in settings to install recommended plugins.
+- New icons for brands.
+- The available hooks (filters and actions) are now described in `HOOKS.md` file.
+
+### Changed
+- Improved detection for iOS and iPadOS.
+- Improved update process on high-traffic sites to avoid concurrent resources accesses.
+- Better publishing frequency for metrics.
+- Updated icons for brands, browsers and oses.
+- X axis for graphs have been redesigned and are more accurate.
+- Upgraded UDD from version 4.3.0 to version 5.0.0: dozens of added and improved detections.
+- [BC] Device Detector API version is now v3.
+- Updated labels and links in plugins page.
+- Updated the `README.md` file.
+
+### Fixed
+- Country translation with i18n module may be wrong.
+- There's typos in `CHANGELOG.md`.
+
 ## [2.4.0] - 2021-09-07
 
 ### Added
@@ -185,7 +210,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [1.2.0] - 2020-03-01
 
 ### Added
-- Full integration with PerfOps.One suite.
+- Full integration with PerfOps One suite.
 - Compatibility with WordPress 5.4.
 
 ### Changed
