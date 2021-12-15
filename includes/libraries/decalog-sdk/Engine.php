@@ -26,7 +26,7 @@ class Engine {
 	 * @since  1.0.0
 	 * @var    string    $version    Maintains the engine version.
 	 */
-	private static $version = '2.0.0';
+	private static $version = '2.0.1';
 
 	/**
 	 * The logger instances and parameters.
@@ -256,9 +256,10 @@ class Engine {
 	 */
 	public static function generate_unique_id( $length = 8 ) {
 		$result = '';
+		$date   = new \DateTime();
 		do {
 			$s       = self::generate_v4();
-			$s       = str_replace( '-', date( 'his' ), $s );
+			$s       = str_replace( '-', (string) ( $date->format( 'u' ) ), $s );
 			$result .= $s;
 			$l       = strlen( $result );
 		} while ( $l < $length );
@@ -290,4 +291,8 @@ if ( ! defined( 'DECALOG_SPAN_MAIN_RUN' ) ) {
 }
 if ( ! defined( 'DECALOG_SPAN_SHUTDOWN' ) ) {
 	define( 'DECALOG_SPAN_SHUTDOWN', \DecaLog\Engine::generate_unique_id() );
+}
+
+if ( ! defined( 'DECALOG_TRACEID' ) ) {
+	define( 'DECALOG_TRACEID', $this->generate_unique_id( 32 ) );
 }

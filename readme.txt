@@ -4,7 +4,7 @@ Tags: bot, detection, detector, device, mobile
 Requires at least: 5.2
 Requires PHP: 7.2
 Tested up to: 5.9
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -89,7 +89,7 @@ If you like this plugin or find it useful and want to thank me for the work done
 
 = Once Activated =
 
-1. Visit 'Settings > Device Detector' in the left-hand menu of your WP Admin to adjust settings.
+1. Visit 'PerfOps One > Control Center > Device Detector' in the left-hand menu of your WP Admin to adjust settings.
 2. Enjoy!
 
 == Frequently Asked Questions ==
