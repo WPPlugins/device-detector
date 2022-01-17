@@ -11,6 +11,7 @@
 namespace PODeviceDetector\System;
 
 use PODeviceDetector\System\Conversion;
+use PODeviceDetector\System\Option;
 
 /**
  * The class responsible to handle cache management.
@@ -28,6 +29,14 @@ class Cache {
 	 * @var    string    $pool_name    The pool's name.
 	 */
 	private static $pool_name = PODD_SLUG;
+
+	/**
+	 * The apcu pool's prefix, specific to the WordPress instance.
+	 *
+	 * @since  1.0.0
+	 * @var    string    $apcu_pool_prefix    The pool's name.
+	 */
+	private static $apcu_pool_prefix = '';
 
 	/**
 	 * Available TTLs.
@@ -52,30 +61,6 @@ class Cache {
 	 * @var    boolean    $apcu_available    Is APCu available.
 	 */
 	private static $apcu_available = false;
-
-	/**
-	 * Hits values.
-	 *
-	 * @since  1.0.0
-	 * @var    array    $hit    Hits values.
-	 */
-	private static $hit = [];
-
-	/**
-	 * Miss values.
-	 *
-	 * @since  1.0.0
-	 * @var    array    $miss    Miss values.
-	 */
-	private static $miss = [];
-
-	/**
-	 * Current (temporary) values.
-	 *
-	 * @since  1.0.0
-	 * @var    array    $current    Current (temporary) values.
-	 */
-	private static $current = [];
 
 	/**
 	 * Initializes the class and set its properties.
@@ -110,19 +95,11 @@ class Cache {
 		if ( wp_using_ext_object_cache() ) {
 			wp_cache_add_global_groups( self::$pool_name );
 		}
+		if ( ! defined( 'APCU_CACHE_PREFIX' ) ) {
+			define( 'APCU_CACHE_PREFIX', '_' . md5( ABSPATH ) . '_' );
+		}
+		self::$apcu_pool_prefix = APCU_CACHE_PREFIX;
 		self::$apcu_available = function_exists( 'apcu_delete' ) && function_exists( 'apcu_fetch' ) && function_exists( 'apcu_store' );
-		add_action( 'shutdown', [ 'PODeviceDetector\System\Cache', 'log_debug' ], 10, 0 );
-		add_filter( 'perfopsone_icache_introspection', [ 'PODeviceDetector\System\Cache', 'introspection' ] );
-	}
-
-	/**
-	 * Get the introspection endpoint.
-	 *
-	 * @since 1.0.0
-	 */
-	public static function introspection( $endpoints ) {
-		$endpoints[ PODD_SLUG ] = [ 'name' => PODD_PRODUCT_NAME, 'version' => PODD_VERSION, 'endpoint' => [ 'PODeviceDetector\System\Cache', 'get_analytics' ] ];
-		return $endpoints;
 	}
 
 	/**
@@ -162,7 +139,7 @@ class Cache {
 			$name .= (string) User::get_current_user_id() . '/';
 		}
 		$name .= $item_name;
-		return substr( trim( $name ), 0, 172 - strlen( self::$pool_name ) );
+		return substr( trim( $name ), 0, 172 - strlen( self::$apcu_pool_prefix . self::$pool_name ) );
 	}
 
 	/**
@@ -194,43 +171,21 @@ class Cache {
 	 * @since  1.0.0
 	 */
 	private static function get_for_full_name( $item_name ) {
-		$chrono    = microtime( true );
 		$item_name = self::normalized_item_name( $item_name );
 		$found     = false;
-		if ( self::$apcu_available ) {
-			$result = apcu_fetch( self::$pool_name . '_' . $item_name, $found );
+		if ( self::$apcu_available && Option::network_get( 'use_apcu', true ) ) {
+			$result = apcu_fetch(  self::$pool_name . self::$apcu_pool_prefix . $item_name, $found );
+		} elseif ( wp_using_ext_object_cache() ) {
+			$result = wp_cache_get( $item_name, self::$pool_name, false, $found );
 		} else {
 			$result = get_transient( self::$pool_name . '_' . $item_name );
 			$found  = false !== $result;
 		}
 		if ( $found ) {
-			self::$hit[] = [
-				'time' => microtime( true ) - $chrono,
-				'size' => strlen( serialize( $result ) ),
-			];
 			return $result;
 		} else {
-			self::$current[ $item_name ] = $chrono;
 			return null;
 		}
-	}
-
-	/**
-	 * Get the value of a shared cache item.
-	 *
-	 * If the item does not exist, does not have a value, or has expired,
-	 * then the return value will be false.
-	 *
-	 * @param  string $item_name Item name. Expected to not be SQL-escaped.
-	 * @return mixed Value of item.
-	 * @since  1.0.0
-	 */
-	public static function get_shared( $item_name ) {
-		$save            = self::$pool_name;
-		self::$pool_name = 'perfopsone';
-		$result = self::get_for_full_name( self::full_item_name( $item_name ) );
-		self::$pool_name = $save;
-		return $result;
 	}
 
 	/**
@@ -288,42 +243,16 @@ class Cache {
 			$expiration = (int) $ttl;
 		}
 		if ( $expiration > 0 ) {
-			if ( self::$apcu_available ) {
-				$result = apcu_store( self::$pool_name . '_' . $item_name, $value, $expiration );
+			if ( self::$apcu_available && Option::network_get( 'use_apcu', true ) ) {
+				$result = apcu_store( self::$pool_name . self::$apcu_pool_prefix . $item_name, $value, $expiration );
+			}  elseif ( wp_using_ext_object_cache() ) {
+				$result = wp_cache_set( $item_name, $value, self::$pool_name, $expiration );
 			} else {
 				$result = set_transient( self::$pool_name . '_' . $item_name, $value, $expiration );
-			}
-			if ( array_key_exists( $item_name, self::$current ) ) {
-				self::$miss[] = [
-					'time' => microtime( true ) - self::$current[ $item_name ],
-					'size' => strlen( serialize( $result ) ),
-				];
 			}
 		} else {
 			$result = false;
 		}
-		return $result;
-	}
-
-	/**
-	 * Set the value of a shared cache item.
-	 *
-	 * You do not need to serialize values. If the value needs to be serialized, then
-	 * it will be serialized before it is set.
-	 *
-	 * @param  string $item_name Item name. Expected to not be SQL-escaped.
-	 * @param  mixed  $value     Item value. Must be serializable if non-scalar.
-	 *                           Expected to not be SQL-escaped.
-	 * @param  int|string $ttl   Optional. The previously defined ttl @see self::init() if it's a string.
-	 *                           The ttl value in seconds if it's and integer.
-	 * @return bool False if value was not set and true if value was set.
-	 * @since  1.0.0
-	 */
-	public static function set_shared( $item_name, $value, $ttl = 'default' ) {
-		$save            = self::$pool_name;
-		self::$pool_name = 'perfopsone';
-		$result = self::set_for_full_name( self::full_item_name( $item_name ), $value, $ttl );
-		self::$pool_name = $save;
 		return $result;
 	}
 
@@ -378,11 +307,18 @@ class Cache {
 	private static function delete_for_ful_name( $item_name ) {
 		$item_name = self::normalized_item_name( $item_name );
 		$result    = 0;
-		if ( self::$apcu_available ) {
+		if ( self::$apcu_available && Option::network_get( 'use_apcu', true ) ) {
 			if ( strlen( $item_name ) - 1 === strpos( $item_name, '_*' ) ) {
 				return false;
 			} else {
-				return apcu_delete( self::$pool_name . '_' . $item_name );
+				return apcu_delete( self::$pool_name . self::$apcu_pool_prefix . $item_name );
+			}
+		}
+		if ( wp_using_ext_object_cache() ) {
+			if ( strlen( $item_name ) - 1 === strpos( $item_name, '_*' ) ) {
+				return false;
+			} else {
+				return wp_cache_delete( $item_name, self::$pool_name );
 			}
 		}
 		global $wpdb;
@@ -417,7 +353,7 @@ class Cache {
 					$infos = apcu_cache_info( false );
 					if ( array_key_exists( 'cache_list', $infos ) && is_array( $infos['cache_list'] ) ) {
 						foreach ( $infos['cache_list'] as $script ) {
-							if ( 0 === strpos( $script['info'], self::$pool_name . '_' ) ) {
+							if ( 0 === strpos( $script['info'], self::$pool_name . self::$apcu_pool_prefix ) ) {
 								apcu_delete( $script['info'] );
 								$result++;
 							}
@@ -425,28 +361,14 @@ class Cache {
 					}
 				} catch ( \Throwable $e ) {
 					\DecaLog\Engine::eventsLogger( PODD_SLUG )->error( sprintf( 'Unable to query APCu status: %s.', $e->getMessage() ), [ 'code' => $e->getCode() ] );
+					$result = 0;
 				}
 			}
+		} elseif ( wp_using_ext_object_cache() ) {
+			$result = 0;
 		} else {
 			$result = self::delete_global( '/*' );
 		}
-		return $result;
-	}
-
-	/**
-	 * Delete the value of a shared cache item.
-	 *
-	 * This function accepts generic car "*" for transients.
-	 *
-	 * @param  string $item_name Item name. Expected to not be SQL-escaped.
-	 * @return integer Number of deleted items.
-	 * @since  1.0.0
-	 */
-	public static function delete_shared( $item_name ) {
-		$save            = self::$pool_name;
-		self::$pool_name = 'perfopsone';
-		$result = self::delete_for_ful_name( self::full_item_name( $item_name ) );
-		self::$pool_name = $save;
 		return $result;
 	}
 
@@ -562,65 +484,6 @@ class Cache {
 		$step   = self::get_step( $ttl_range );
 		$factor = $step * (int) round( ( $max - $min ) / ( 2 * $step ) );
 		return $min + (int) round( $factor );
-	}
-
-	/**
-	 * Get cache analytics.
-	 *
-	 * @return array The cache analytics.
-	 * @since  1.0.0
-	 */
-	public static function get_analytics() {
-		$result    = [];
-		$hit_time  = 0;
-		$hit_count = count( self::$hit );
-		$hit_size  = 0;
-		if ( 0 < $hit_count ) {
-			foreach ( self::$hit as $h ) {
-				$hit_time = $hit_time + $h['time'];
-				$hit_size = $hit_size + $h['size'];
-			}
-			$hit_time = $hit_time / $hit_count;
-			$hit_size = $hit_size / $hit_count;
-		}
-		$result['hit']['count'] = $hit_count;
-		$result['hit']['time'] = $hit_time;
-		$result['hit']['size'] = $hit_size;
-		$miss_time  = 0;
-		$miss_count = count( self::$miss );
-		$miss_size  = 0;
-		if ( 0 < $miss_count ) {
-			foreach ( self::$miss as $h ) {
-				$miss_time = $miss_time + $h['time'];
-				$miss_size = $miss_size + $h['size'];
-			}
-			$miss_time = $miss_time / $miss_count;
-			$miss_size = $miss_size / $miss_count;
-		}
-		$result['miss']['count'] = $miss_count;
-		$result['miss']['time'] = $miss_time;
-		$result['miss']['size'] = $miss_size;
-		if ( self::$apcu_available ) {
-			$result['type'] = 'apcu';
-		} else {
-			$result['type'] = 'db_transient';
-		}
-		return $result;
-	}
-
-	/**
-	 * Logs the cache analytics.
-	 *
-	 * @since  1.0.0
-	 */
-	public static function log_debug() {
-		$analytics = self::get_analytics();
-		$log       = '[' . $analytics['type'] . ']';
-		$log      .= '   Hit count: ' . $analytics['hit']['count'] . '   Hit time: ' . round($analytics['hit']['time'] * 1000, 3) . 'ms   Hit size: ' . Conversion::data_shorten( (int) $analytics['hit']['size'] );
-		$log      .= '   Miss count: ' . $analytics['miss']['count'] . '   Miss time: ' . round($analytics['miss']['time'] * 1000, 3) . 'ms   Miss size: ' . Conversion::data_shorten( (int) $analytics['miss']['size'] );
-		if ( 0 !== (int) $analytics['hit']['count'] || 0 !== (int) $analytics['miss']['count'] ) {
-			\DecaLog\Engine::eventsLogger( PODD_SLUG )->debug( $log );
-		}
 	}
 
 	/**

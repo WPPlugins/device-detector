@@ -4,7 +4,7 @@ Tags: bot, detection, detector, device, mobile
 Requires at least: 5.2
 Requires PHP: 7.2
 Tested up to: 5.9
-Stable tag: 3.0.2
+Stable tag: 3.1.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,6 +13,8 @@ Full featured analytics reporting and management tool that detects all devices a
 == Description ==
 
 **Device Detector** is a full featured analytics reporting and management tool that detects all devices accessing your WordPress site.
+
+> 🎁 Give this plugin a drive test on a free dummy site: [One-Click Test!](https://tastewp.com/new/?pre-installed-plugin-slug=device-detector)
 
 For each call made to your site, **Device Detector** analyzes the sent header, detects the device doing the call (and its characteristics) and can:
 

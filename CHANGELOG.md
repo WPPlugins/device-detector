@@ -3,6 +3,24 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2022-01-17
+
+### Added
+- Compatibility with PHP 8.1.
+
+### Changed
+- Upgraded UDD from version 5.0.0 to version 5.0.2: dozens of added and improved detections.
+- Updated DecaLog SDK from version 2.0.1 to version 2.0.2.
+- Updated PerfOps One library from 2.2.1 to 2.2.2.
+- Refactored cache mechanisms to fully support Redis and Memcached.
+- Improved bubbles display when width is less than 500px (thanks to [Pat Ol](https://profiles.wordpress.org/pasglop/)).
+- The tables headers have now a better contrast (thanks to [Paul Bonaldi](https://profiles.wordpress.org/bonaldi/)).
+
+### Fixed
+- Object caching method may be wrongly detected in Site Health status (thanks to [freshuk](https://profiles.wordpress.org/freshuk/)).
+- There may be name collisions with internal APCu cache.
+- An innocuous Mysql error may be triggered at plugin activation.
+
 ## [3.0.2] - 2021-12-15
 
 ### Fixed
