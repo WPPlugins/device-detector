@@ -3,6 +3,20 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2022-04-22
+
+### Added
+- Compatibility with WordPress 6.0.
+
+### Changed
+- Site Health page now presents a much more realistic test about object caching.
+- Upgraded UDD from version 5.0.2 to version 6.0.0: dozens of added and improved detections.
+- Improved favicon handling for new Google API specifications.
+- Updated DecaLog SDK from version 2.0.2 to version 3.0.0.
+
+### Fixed
+- [SEC002] Moment.js library updated to 2.29.2 / [CVE-2022-24785](https://github.com/advisories/GHSA-8hfj-j24r-96c4).
+
 ## [3.1.1] - 2022-01-17
 
 ### Fixed
