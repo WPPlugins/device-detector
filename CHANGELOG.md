@@ -3,6 +3,20 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2022-10-06
+
+### Added
+- Compatibility with WordPress 6.1.
+- [WPCLI] The results of `wp device` commands are now logged in [DecaLog](https://wordpress.org/plugins/decalog/).
+
+### Changed
+- Improved ephemeral cache in analytics.
+- Upgraded UDD from version 6.0.0 to version 6.0.3: dozens of added and improved detections.
+- [WPCLI] The results of `wp device` commands are now prefixed by the product name.
+
+### Fixed
+- [SEC003] Moment.js library updated to 2.29.4 / [Regular Expression Denial of Service (ReDoS)](https://github.com/moment/moment/issues/6012).
+
 ## [3.2.0] - 2022-04-22
 
 ### Added
