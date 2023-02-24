@@ -3,6 +3,24 @@ All notable changes to **Device Detector** are documented in this *changelog*.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and **Device Detector** adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.4.0] - 2023-02-24
+
+The developments of PerfOps One suite, of which this plugin is a part, is now sponsored by [Hosterra](https://hosterra.eu).
+
+Hosterra is a web hosting company I founded in late 2022 whose purpose is to propose web services operating in a European data center that is water and energy efficient and ensures a first step towards GDPR compliance.
+
+This sponsoring is a way to keep PerfOps One plugins suite free, open source and independent.
+
+### Added
+- Compatibility with WordPress 6.2.
+
+### Changed
+- Upgraded UDD from version 6.0.3 to version 6.1.0: dozens of added and improved detections.
+- Improved loading by removing unneeded jQuery references in public rendering (thanks to [Kishorchand](https://github.com/Kishorchandth)).
+
+### Fixed
+- In some edge-cases, detecting IP may produce PHP deprecation warnings (thanks to [YR Chen](https://github.com/stevapple)).
+
 ## [3.3.0] - 2022-10-06
 
 ### Added
